@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDI partner and message reference</title>
+<meta name="claude:search" content="Searchable reference for a shipping line's EDI catalog: every EDI ID and message name, the partners that use it, required segments, sample messages, LRP setup checks and common errors. Has a partner directory, a partner-by-message matrix, a segment dictionary, the EDI module flow and data-quality checks. Looks like an internal support wiki with a sidebar, light and dark themes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: fixed steel header with search, left rail of views, wide reading column; orange marks the active thing, teal marks links */
+:root{--bg:#eceff1;--card:#fbfcfc;--ink:#0e1a26;--mute:#566472;--line:#d6dce1;--acc:#0a6a63;--acc-bg:#dcefec;--sig:#d9621a;--steel:#0e1a26;--code:#e6eaee;--ok:#1d6b3d;--ok-bg:#e0f3e7;--warn:#8a5300;--warn-bg:#fff0d2;--bad:#b3261e;--bad-bg:#fde7e4;--catbg:92%;--catfg:26%;--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1218;--card:#121b24;--ink:#e4ebf1;--mute:#93a3b3;--line:#243240;--acc:#4fd1c0;--acc-bg:#12303a;--sig:#f08a45;--steel:#070c11;--code:#1b2733;--ok:#6fd194;--ok-bg:#14301f;--warn:#f0b455;--warn-bg:#33270f;--bad:#ff8f84;--bad-bg:#381a18;--catbg:22%;--catfg:80%;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1218;--card:#121b24;--ink:#e4ebf1;--mute:#93a3b3;--line:#243240;--acc:#4fd1c0;--acc-bg:#12303a;--sig:#f08a45;--steel:#070c11;--code:#1b2733;--ok:#6fd194;--ok-bg:#14301f;--warn:#f0b455;--warn-bg:#33270f;--bad:#ff8f84;--bad-bg:#381a18;--catbg:22%;--catfg:80%;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans)}
+[hidden]{display:none!important}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:30;background:var(--steel) repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 5px,transparent 5px 10px);color:#fff;border-bottom:3px solid var(--sig);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{display:block;color:#fff;text-decoration:none;white-space:nowrap}
+.brand b{display:block;font-size:16px;font-weight:600}
+.brand span{font-size:12px;color:#9fb0c0}
+.sbox{position:relative;flex:1;min-width:240px;max-width:720px}
+.sbox input{width:100%;padding:9px 40px 9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.09);color:#fff;font:inherit}
+.sbox input::placeholder{color:#a9b8c6}
+.sbox input:focus{background:rgba(255,255,255,.15);outline:2px solid var(--sig)}
+.sbox kbd{position:absolute;right:10px;top:9px;font:600 11px var(--mono);color:#c3d0dc;border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:0 6px}
+#sres{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.25);max-height:70vh;overflow:auto;padding:6px}
+#sres .g{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:8px 10px 2px}
+#sres a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
+#sres a:hover,#sres a.on{background:var(--acc-bg)}
+#sres a b{font:600 13px var(--mono);min-width:74px;color:var(--acc)}
+#sres a span{flex:1;min-width:0}
+#sres a small{color:var(--mute);font-size:12px;white-space:nowrap}
+#sres .none{padding:12px;color:var(--mute)}
+#theme{background:transparent;color:#dfe8f0;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:7px 12px;font:600 12px var(--sans);cursor:pointer}
+#theme:hover{border-color:var(--sig);color:#fff}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav.rail{position:sticky;top:var(--hh,64px);align-self:start;height:calc(100vh - var(--hh,64px));overflow:auto;padding:16px 10px 30px 16px;border-right:1px solid var(--line)}
+nav.rail a{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:0 6px 6px 0;border-left:2px solid transparent;color:var(--mute);text-decoration:none;font-size:14px}
+nav.rail a:hover{background:var(--acc-bg);color:var(--ink)}
+nav.rail a.on{border-left-color:var(--sig);background:var(--acc-bg);color:var(--ink);font-weight:600}
+nav.rail a small{font:500 11px var(--mono);color:var(--mute)}
+nav.rail .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:16px 10px 4px}
+main{padding:24px 28px 90px;min-width:0}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.rail{position:static;height:auto;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;gap:2px}nav.rail a{white-space:nowrap;border-left:0;border-bottom:2px solid transparent;border-radius:6px 6px 0 0}nav.rail a.on{border-bottom-color:var(--sig)}nav.rail .grp{display:none}main{padding:18px 16px 70px}.sbox kbd{display:none}}
+</style>
+<header class="top" id="top">
+  <a class="brand" href="#home"><b>EDI partner and message reference</b><span>Catalog edition · December 2026</span></a>
+  <div class="sbox">
+    <input id="q" type="search" autocomplete="off" placeholder="Search an EDI ID, message name, partner, segment (EDI12, CODECO, TP008, RFF)…" aria-label="Search">
+    <kbd>/</kbd>
+    <div id="sres" hidden></div>
+  </div>
+  <button id="theme" type="button" aria-label="Change colour theme">Theme: auto</button>
+</header>
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Views"></nav>
+  <main id="view"><p style="color:var(--mute)">Loading the catalog…</p></main>
+</div>
+
+<style>
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px;letter-spacing:-.005em}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:6px 0}
+.lead{color:var(--mute);max-width:76ch}
+.crumbs{font-size:13px;color:var(--mute);margin-bottom:10px}
+.crumbs a{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
+.card h2{display:flex;align-items:center;gap:10px}
+.card h2 .n{font:600 11px var(--mono);color:var(--acc);border:1.5px solid var(--acc);border-radius:5px;padding:1px 6px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tile{display:block;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--sig);border-radius:10px;padding:12px 16px;color:var(--ink);text-decoration:none}
+a.tile:hover{border-color:var(--acc);border-left-color:var(--sig);background:var(--acc-bg)}
+.tile b{display:block;font:600 26px var(--mono);letter-spacing:-.02em}
+.tile span{font-size:13px;color:var(--mute)}
+.tile.txt b{font:600 15px var(--sans);letter-spacing:0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;vertical-align:middle;background:var(--code);color:var(--mute)}
+.pill.in{background:var(--ok-bg);color:var(--ok)}
+.pill.out{background:var(--acc-bg);color:var(--acc)}
+.pill.mix{background:var(--warn-bg);color:var(--warn)}
+.pill.hi{background:var(--ok-bg);color:var(--ok)}.pill.med{background:var(--warn-bg);color:var(--warn)}.pill.low{background:var(--bad-bg);color:var(--bad)}
+.cat{--h:200;background:hsl(var(--h) 45% var(--catbg));color:hsl(var(--h) 55% var(--catfg))}
+.c0{--h:205}.c1{--h:28}.c2{--h:150}.c3{--h:275}.c4{--h:350}.c5{--h:45}.c6{--h:180}.c7{--h:320}.c8{--h:100}
+.id{font:600 13px var(--mono);background:var(--code);border-radius:5px;padding:1px 7px;white-space:nowrap}
+a.id{color:var(--acc);text-decoration:none}a.id:hover{background:var(--acc-bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.callout{border-left:4px solid var(--warn);background:var(--warn-bg);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:14px}
+.callout.info{border-color:var(--acc);background:var(--acc-bg)}
+.callout.bad{border-color:var(--bad);background:var(--bad-bg)}
+.callout b:first-child{display:block}
+.tw{border:1px solid var(--line);border-radius:10px;overflow-x:auto;background:var(--card);margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;text-align:left;background:var(--code);font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--acc-bg)}
+td.k{font-weight:600}
+th.s{cursor:pointer}th.s:hover{color:var(--ink)}
+code,pre{font-family:var(--mono);background:var(--code);border-radius:6px}
+code{padding:1px 5px;font-size:13px}
+pre{padding:12px 14px;overflow:auto;font-size:13px;margin:8px 0;line-height:1.5}
+.btn{background:var(--acc);color:var(--card);border:0;border-radius:8px;padding:7px 14px;font:600 13px var(--sans);cursor:pointer}
+.btn.alt{background:var(--code);color:var(--ink)}
+.btn:hover{filter:brightness(1.1)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:10px 0}
+.bar input,.bar select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.bar input[type=search]{flex:1;min-width:200px}
+.bar label{font-size:13px;color:var(--mute)}
+.count{font-size:13px;color:var(--mute)}
+ul.tick{margin:6px 0;padding-left:20px}ul.tick li{margin:4px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--steel);color:#fff;border:1px solid var(--sig);padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:60}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+
+<style>
+/* views */
+.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:repeating-linear-gradient(90deg,var(--steel) 0 6px,var(--sig) 6px 12px)}
+.hero h1{margin-top:6px}
+.fbar{display:grid;grid-template-columns:minmax(150px,230px) 1fr 54px;gap:10px;align-items:center;font-size:13px;margin:5px 0}
+.fbar a{color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbar a:hover{color:var(--acc)}
+.fbar i{display:block;height:12px;border-radius:3px;background:var(--acc);min-width:3px}
+.fbar span{font:500 12px var(--mono);color:var(--mute);text-align:right}
+.eh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 8px}
+.eh .big{font:600 15px var(--mono);background:var(--steel);color:#fff;border-radius:6px;padding:3px 10px}
+.eh .act{margin-left:auto;display:flex;gap:8px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;position:sticky;top:var(--hh,64px);z-index:10;background:var(--bg);padding:8px 0}
+.jump button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px;font:600 13px var(--sans);cursor:pointer}
+.jump button:hover{border-color:var(--acc);color:var(--acc)}
+.rq{display:inline-block;font:700 11px var(--mono);border-radius:4px;padding:1px 6px}
+.rq.M{background:var(--bad-bg);color:var(--bad)}.rq.R{background:var(--warn-bg);color:var(--warn)}.rq.C{background:var(--code);color:var(--mute)}
+.hideC tr.rC{display:none}
+.seg td:first-child{font:600 13px var(--mono);white-space:nowrap}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;counter-reset:s}
+.steps div{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px 6px 8px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.steps div::before{content:counter(s);font:600 11px var(--mono);background:var(--acc);color:var(--card);border-radius:4px;min-width:20px;text-align:center;padding:1px 0;margin-top:2px}
+.steps div.me{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig) inset}
+.steps small{display:block;color:var(--mute)}
+.errs td:first-child{white-space:nowrap}
+.req li::marker{color:var(--sig)}
+.pbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.mx{max-height:74vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.mx table{font-size:12px;width:auto;border-collapse:separate;border-spacing:0}
+.mx th,.mx td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:center}
+.mx thead th{top:0;z-index:3;height:128px;vertical-align:bottom;padding:4px 2px}
+.mx thead th span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block;font-weight:600}
+.mx thead th a{color:var(--mute);text-decoration:none}
+.mx td:first-child,.mx th:first-child{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;min-width:250px;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line)}
+.mx thead th:first-child{z-index:4;background:var(--code);vertical-align:bottom}
+.mx td.v{font:600 11px var(--mono);color:var(--steel)}
+.mx td.v1{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.mx td.v2{background:color-mix(in srgb,var(--acc) 42%,var(--card))}
+.mx td.v3{background:color-mix(in srgb,var(--acc) 65%,var(--card));color:var(--card)}
+.mx a{color:inherit;text-decoration:none}
+.flowrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mod{font:500 14px var(--sans);color:var(--ink);background:var(--card);border:1.5px solid var(--acc);border-radius:8px;padding:7px 12px;cursor:pointer}
+.mod.a{border-style:dashed}
+.mod.on{background:var(--acc);color:var(--card)}
+.mod.rel{background:var(--warn-bg);border-color:var(--sig)}
+.stage{border-left:6px solid var(--acc);padding:2px 0 2px 14px;margin:0 0 4px}
+.stage h3{font-size:14px;color:var(--mute);font-weight:600}
+.dn{text-align:center;color:var(--sig);font-size:20px;line-height:1}
+.fl2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:18px}
+@media (max-width:1100px){.fl2{grid-template-columns:1fr}}
+.panel{position:sticky;top:calc(var(--hh,64px) + 12px);align-self:start}
+.setup{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.setup span{background:var(--acc-bg);padding:4px 10px;border-radius:6px;font-size:13px}
+.setup i{color:var(--sig);font-style:normal;font-weight:700}
+@media print{.top,nav.rail,.jump,.act,.bar,#toast{display:none!important}.layout{display:block}body{background:#fff}.card,.tw{break-inside:avoid}}
+</style>
+
+<div id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var D,KB,FL,ED={},PT={},FMEM={},NAMEGRP={},CATS=[],CATIDX={};
+var ls={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var root=document.documentElement;
+function toast(m){var t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=''},1800)}
+function copy(t){try{navigator.clipboard.writeText(t).then(function(){toast('Copied')},function(){toast('Copy blocked. Select the text instead.')})}catch(e){toast('Copy blocked. Select the text instead.')}}
+function num(id){return parseInt(id,10)}
+
+/* theme */
+var modes=['auto','light','dark'],tb=$('#theme');
+function setTheme(m){if(m==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',m);tb.textContent='Theme: '+m;tb.dataset.m=m;ls.s('edi-theme',m)}
+var sv=ls.g('edi-theme');setTheme(modes.indexOf(sv)>-1?sv:'auto');
+tb.onclick=function(){setTheme(modes[(modes.indexOf(tb.dataset.m)+1)%3])};
+function hh(){root.style.setProperty('--hh',$('#top').offsetHeight+'px')}hh();addEventListener('resize',hh);
+
+/* data */
+Promise.all(['data.json','kb.json','flow.json'].map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u+' '+r.status);return r.json()})})).then(function(a){
+  D=a[0];KB=a[1];FL=a[2];boot();
+}).catch(function(e){$('#view').innerHTML='<div class="callout bad"><b>The catalog data did not load.</b>'+esc(e.message)+'. Reload the page. If it keeps failing, the data files are missing from the artifact.</div>'});
+
+function boot(){
+  var SH={codeco95:'CODECO 95B',codeco00:'CODECO 00B',coarri95:'COARRI 95B',coarri00:'COARRI 00B',ansi322:'ANSI 322','ansi-other':'ANSI 404/410/309/323','ansi301-315':'ANSI 301/315',iftsta:'IFTSTA',iftsai:'IFTSAI',iftmbf:'IFTMBF booking','book-pending':'Pending ACK','book-accept':'Booking accept','book-decline':'Booking decline',iftmbc:'IFTMBC',iftmin:'IFTMIN (SI)',contrl:'CONTRL ack',vermas:'VERMAS (VGM)',coparn:'COPARN',coprar:'COPRAR',ifcsum:'IFCSUM manifest',iftdgn:'IFTDGN','benl-iftmcs':'BE/NL booking and manifest','customs-au':'Australia customs','customs-nz':'NZ customs','customs-misc':'Pacific customs','cuscar-psa':'CUSCAR (PSA)',cusman:'CUSMAN and AFR','ens-ams':'ENS and AMS','mnr-westim':'MNR WESTIM','mnr-edifact':'MNR EDIFACT','mnr-img':'MNR images',sap:'SAP postings',eai:'EAI MuleSoft','movement-entry':'Movement entry',finance:'Bank, invoice, tariff',masters:'Master data','api-track':'Tracking APIs'};Object.keys(KB).forEach(function(k){KB[k].short=SH[k]||KB[k].title.split(':')[0]});
+  D.edis.forEach(function(e){ED[e.id]=e;e.f=KB[e.fam];e.cat=e.f.cat});
+  D.partners.forEach(function(p){PT[p.id]=p;p.fams={};p.edis.forEach(function(i){var f=ED[i].fam;(p.fams[f]=p.fams[f]||[]).push(i)})});
+  Object.keys(KB).forEach(function(k){FMEM[k]=[]});
+  D.edis.forEach(function(e){FMEM[e.fam].push(e)});
+  Object.keys(KB).forEach(function(k){var s={};FMEM[k].forEach(function(e){e.partners.forEach(function(p){s[p]=1})});KB[k].pcount=Object.keys(s).length;KB[k].pset=Object.keys(s)});
+  D.edis.forEach(function(e){var k=e.name.toUpperCase();(NAMEGRP[k]=NAMEGRP[k]||[]).push(e.id)});
+  Object.keys(KB).forEach(function(k){var c=KB[k].cat;if(CATIDX[c]==null){CATIDX[c]=CATS.length;CATS.push(c)}});
+  buildRail();buildIndex();route();
+}
+function catCls(c){return 'cat c'+CATIDX[c]}
+function famPill(k){var f=KB[k];return '<a class="pill '+catCls(f.cat)+'" href="#family-'+k+'" style="text-decoration:none">'+esc(f.short)+'</a>'}
+function dirCls(d){return /^Inbound/.test(d)?'in':/^Outbound/.test(d)?'out':'mix'}
+function confPill(c){return '<span class="pill '+({high:'hi',med:'med',low:'low'}[c])+'" title="How well the segment detail is backed by a published standard">'+({high:'Standard-based',med:'Standard, confirm details',low:'Format not documented'}[c])+'</span>'}
+function eid(e,x){return '<a class="id" href="#edi-'+e.id+'" title="'+esc(e.name)+'">'+e.label+'</a>'}
+function pid(p){return '<a class="id" href="#partner-'+p.id+'">'+p.id+'</a>'}
+
+/* rail */
+var VIEWS=[['home','Overview',''],['edis','EDI catalog',300],['partners','Partners',371],['families','Message families',37],['matrix','Partner matrix',''],['segments','Segment dictionary',''],['flow','Module flow',''],['checks','Data checks','']];
+function buildRail(){
+  var h='<div class="grp">Browse</div>';
+  VIEWS.forEach(function(v,i){if(i===5)h+='<div class="grp">Reference</div>';h+='<a href="#'+v[0]+'" data-v="'+v[0]+'">'+v[1]+(v[2]!==''?'<small>'+v[2]+'</small>':'')+'</a>'});
+  $('#rail').innerHTML=h;
+}
+
+/* search index */
+var IDX=[];
+var SEGDICT={};
+var QUAL=[
+ ['RFF','BN','Booking number. EMS reads the booking only through this qualifier.'],['RFF','BM','Bill of lading number.'],['RFF','SI','Shipper identifying number (customer booking reference).'],['RFF','EST','Estimate reference in repair messages (CMR). Blank or duplicate is rejected.'],
+ ['DTM','7','Effective or actual date/time of the activity.'],['DTM','137','Document or message date/time.'],['DTM','132','Estimated arrival date/time.'],['DTM','203','Format code: CCYYMMDDHHMM (12 characters). 102 is CCYYMMDD (8), 101 is YYMMDD (6).'],
+ ['NAD','MS','Message sender.'],['NAD','CA','Carrier.'],['NAD','CZ','Consignor (shipper).'],['NAD','CN','Consignee.'],['NAD','NI','Notify party.'],['NAD','FW','Freight forwarder.'],
+ ['EQD','CN','Equipment is a container.'],['LOC','9','Place or port of loading.'],['LOC','11','Place or port of discharge.'],['LOC','165','Depot or terminal where the move happened, as used in the LRP guide sample. Confirm in the partner guide.'],
+ ['DTM','133','Estimated departure date/time.'],['DTM','017 / 371','X12 322 scheduled date/time qualifiers seen in a Union Pacific file. Meaning per the UP guide.'],['LOC','147','Stowage cell, bay row tier (for example 060682).'],['EQD','element 5','Full/empty code in some files: 5 full, 4 empty.'],['EQD','element 4 (IFTMIN)','Equipment supplier: 2 = shipper supplied (SOC).'],['BGM','34 / 44','Seen in real Suva files: 34 in the CODECO gate report and 44 in the COARRI discharge report. Confirm per partner.'],['FTX','BLC / AAI / AAA','Freight terms, general information, goods description (IFTMIN). AAA lines can be empty.'],['CPI','4++P','Charge payment: prepaid.'],['SEL','SH','Seal applied by the shipper.'],['MEA','AAE+G','Gross weight of the container in KGM.'],['MEA','AAE+VGM','Verified gross mass, unit KGM.'],['BGM','335','Booking request (document name code).'],['BGM','340','Shipping instruction.'],['BGM','749','Verified gross mass message (VERMAS).'],['TDT','20','Main carriage transport stage: vessel and voyage.']
+];
+function buildSegDict(){
+  Object.keys(KB).forEach(function(k){(KB[k].segs||[]).forEach(function(s){
+    String(s[0]).split(/\s*[\/,]\s*/).forEach(function(t){t=t.trim();if(!/^[A-Z]{3}$/.test(t)&&!/^:\d\d[A-Z]?:$/.test(t))return;
+      var d=SEGDICT[t]=SEGDICT[t]||{tag:t,name:s[1],fams:[]};
+      d.fams.push({k:k,req:s[2],what:s[3]});if(/ and |\/|,/.test(d.name)&&s[0]===t)d.name=s[1];});})});
+}
+function buildIndex(){
+  buildSegDict();
+  D.edis.forEach(function(e){IDX.push({g:'EDI',id:e.label,label:e.label,t:e.name,sub:e.f.short,href:'#edi-'+e.id,txt:(e.label+' '+e.id+' '+e.name+' '+e.f.title).toLowerCase()})});
+  D.partners.forEach(function(p){IDX.push({g:'Partner',id:p.id,label:p.id,t:p.name,sub:p.type,href:'#partner-'+p.id,txt:(p.id+' '+p.name+' '+p.type+' '+p.region).toLowerCase()})});
+  Object.keys(KB).forEach(function(k){var f=KB[k];IDX.push({g:'Family',id:k,label:'Family',t:f.title,sub:f.cat,href:'#family-'+k,txt:(f.title+' '+f.std+' '+f.what+' '+f.segs.map(function(x){return x[0]+' '+x[3]}).join(' ')).toLowerCase()})});
+  Object.keys(SEGDICT).forEach(function(t){var d=SEGDICT[t];IDX.push({g:'Segment',id:t,label:t,t:d.name,sub:d.fams.length+' families',href:'#segments-'+t,txt:(t+' '+d.name).toLowerCase()})});
+}
+var sq=$('#q'),sr=$('#sres'),sel=-1,cur=[];
+function runSearch(){
+  var q=sq.value.trim().toLowerCase();if(!q){sr.hidden=true;return}
+  var qn=q.replace(/\s+/g,''),toks=q.split(/\s+/),out=[];
+  IDX.forEach(function(r){
+    var rank=9,idl=r.id.toLowerCase();
+    var tm=qn.match(/^tp(\d+)$/),im=idl.match(/^tp(\d+)$/);
+    if(qn===idl||'edi'+qn===idl||(tm&&im&&+tm[1]===+im[1]))rank=0;
+    else if(idl.indexOf(qn)===0&&r.g!=='Family')rank=1;
+    else if(r.t.toLowerCase().indexOf(q)>-1)rank=2;
+    else if(toks.every(function(t){return r.txt.indexOf(t)>-1}))rank=3;
+    if(rank<9)out.push([rank,r]);
+  });
+  out.sort(function(a,b){return a[0]-b[0]||(a[1].g>b[1].g?1:-1)||(num(a[1].id)||0)-(num(b[1].id)||0)});
+  cur=out.slice(0,16).map(function(x){return x[1]});sel=-1;
+  var h='',lastg='';
+  cur.forEach(function(r,i){if(r.g!==lastg){h+='<div class="g">'+r.g+'</div>';lastg=r.g}h+='<a href="'+r.href+'" data-i="'+i+'"><b>'+esc(r.label)+'</b><span>'+esc(r.t)+'</span><small>'+esc(r.sub)+'</small></a>'});
+  sr.innerHTML=h||'<div class="none">No match. Try the number only (for example 12), a partner code like TP008, or a word from the name.</div>';
+  sr.hidden=false;
+  if(out.length>16)sr.insertAdjacentHTML('beforeend','<div class="none">'+(out.length-16)+' more. Narrow the search.</div>');
+}
+sq.addEventListener('input',runSearch);
+sq.addEventListener('keydown',function(e){
+  var as=$$('a',sr);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!as.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+as.length)%as.length;as.forEach(function(a,i){a.classList.toggle('on',i===sel)});as[sel].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'){var a=as[sel>-1?sel:0];if(a){location.hash=a.getAttribute('href');sr.hidden=true;sq.value='';sq.blur()}}
+  else if(e.key==='Escape'){sq.value='';sr.hidden=true;sq.blur()}
+});
+sr.addEventListener('click',function(){sr.hidden=true;sq.value=''});
+document.addEventListener('click',function(e){if(!e.target.closest('.sbox'))sr.hidden=true});
+document.addEventListener('keydown',function(e){if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();sq.focus()}});
+
+/* router */
+var S={edis:{cat:'',fam:'',dir:'',q:'',sort:'id'},partners:{type:'',region:'',q:''},mx:{type:'',region:'',q:''},seg:{q:''},hideC:false};
+function route(){
+  var h=(location.hash||'#home').slice(1),m,v=$('#view');
+  var base=h.split('-')[0];
+  $$('#rail a').forEach(function(a){a.classList.toggle('on',a.dataset.v===base||(a.dataset.v==='edis'&&base==='edi')||(a.dataset.v==='partners'&&base==='partner')||(a.dataset.v==='families'&&base==='family'))});
+  var html='';
+  try{
+    if(h==='home')html=vHome();
+    else if(h==='edis')html=vEdis();
+    else if(m=h.match(/^edi-(.+)$/))html=ED[m[1]]?vEdi(ED[m[1]]):nf(h);
+    else if(h==='partners')html=vPartners();
+    else if(m=h.match(/^partner-(.+)$/))html=PT[m[1]]?vPartner(PT[m[1]]):nf(h);
+    else if(h==='families')html=vFamilies();
+    else if(m=h.match(/^family-(.+)$/))html=KB[m[1]]?vFamily(m[1]):nf(h);
+    else if(h==='matrix')html=vMatrix();
+    else if(m=h.match(/^segments(?:-(.+))?$/)){html=vSegments();}
+    else if(h==='flow')html=vFlow();
+    else if(h==='checks')html=vChecks();
+    else html=nf(h);
+  }catch(err){html='<div class="callout bad"><b>This view failed to draw.</b>'+esc(err.message)+'</div>';console.error(err)}
+  v.innerHTML=html;document.title=pageTitle(h);
+  bind(h);
+  if(m&&h.indexOf('segments-')===0){var el=$('#seg-'+m[1]);if(el){el.scrollIntoView({block:'center'});el.style.outline='2px solid var(--sig)'}}else scrollTo(0,0);
+}
+function pageTitle(h){var m;if(m=h.match(/^edi-(.+)$/))return (ED[m[1]]?ED[m[1]].label+' '+ED[m[1]].name:'EDI')+' · EDI reference';if(m=h.match(/^partner-(.+)$/))return (PT[m[1]]?PT[m[1]].id+' '+PT[m[1]].name:'Partner')+' · EDI reference';return 'EDI partner and message reference'}
+function nf(h){return '<div class="callout bad"><b>Nothing found for “'+esc(h)+'”.</b>Use the search box or pick a view on the left.</div>'}
+addEventListener('hashchange',function(){if(D)route()});
+
+/* ---------- Home ---------- */
+function vHome(){
+  var links=D.partners.reduce(function(a,p){return a+p.edis.length},0);
+  var fl=Object.keys(KB).sort(function(a,b){return KB[b].pcount-KB[a].pcount});
+  var mx=KB[fl[0]].pcount;
+  var catCount={};D.edis.forEach(function(e){catCount[e.cat]=(catCount[e.cat]||0)+1});
+  return '<section class="hero"><h1>Every EDI ID, partner and message in one place</h1><p class="lead">Look up an EDI ID or name to see what it is, how it is used, which data and segments it needs, which partners receive or send it, and what usually goes wrong. Segment detail comes from the message standards plus the LRP manuals. Items the KT did not document are marked so you can confirm them.</p>'
+  +'<div class="grid g4" style="margin-top:16px"><a class="tile" href="#edis"><b>'+D.edis.length+'</b><span>EDI IDs</span></a><a class="tile" href="#partners"><b>'+D.partners.length+'</b><span>Partners</span></a><a class="tile" href="#matrix"><b>'+links+'</b><span>Partner-to-EDI links</span></a><a class="tile" href="#families"><b>'+Object.keys(KB).length+'</b><span>Message families</span></a></div></section>'
+  +'<div class="card"><h2>Start here</h2><div class="grid g4">'
+  +'<a class="tile txt" href="#edis"><b>I have an EDI ID or name</b><span>Open the catalog, filter by category, then read the full entry.</span></a>'
+  +'<a class="tile txt" href="#partners"><b>I have a partner or terminal</b><span>See every EDI it uses and what each one is for.</span></a>'
+  +'<a class="tile txt" href="#matrix"><b>I want the whole picture</b><span>Partner-by-message grid. Spot gaps and patterns.</span></a>'
+  +'<a class="tile txt" href="#segments"><b>I need the segments</b><span>Dictionary of segments and qualifiers, with the messages that use them.</span></a>'
+  +'</div></div>'
+  +'<div class="card"><h2>Browse by what the message does</h2><div class="grid g4">'+CATS.map(function(c){return '<a class="tile" href="#edis" data-cat="'+esc(c)+'"><b>'+catCount[c]+'</b><span>'+esc(c)+'</span></a>'}).join('')+'</div></div>'
+  +'<div class="card"><h2>Most widely used message families</h2><p class="lead">Number of partners that use at least one EDI ID in the family.</p>'
+  +fl.slice(0,12).map(function(k){var f=KB[k];return '<div class="fbar"><a href="#family-'+k+'">'+esc(f.short)+'</a><i style="width:'+Math.max(2,f.pcount/mx*100)+'%"></i><span>'+f.pcount+'</span></div>'}).join('')+'</div>'
+  +'<div class="callout info"><b>How reliable is the segment detail?</b>Each family shows a badge. “Standard-based” means the segment layout follows a published standard such as UN/EDIFACT. “Standard, confirm details” means typical usage that needs the partner guide. “Format not documented” means the KT list gives only the name, so the entry describes the data to expect, not exact fields. Always confirm client-specific mappings and versions before a production change.</div>';
+}
+
+/* ---------- EDI catalog ---------- */
+function vEdis(){
+  var s=S.edis;
+  return '<h1>EDI catalog</h1><p class="lead">All '+D.edis.length+' EDI IDs. Select one for the explanation, segments, partners, setup checks and errors.</p>'
+  +'<div class="bar"><input type="search" id="eq" placeholder="Filter by ID, name or message type" value="'+esc(s.q)+'" aria-label="Filter EDI IDs">'
+  +'<select id="ec" aria-label="Category"><option value="">All categories</option>'+CATS.map(function(c){return '<option'+(s.cat===c?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select>'
+  +'<select id="ef" aria-label="Family"><option value="">All families</option>'+Object.keys(KB).sort(function(a,b){return KB[a].title>KB[b].title?1:-1}).map(function(k){return '<option value="'+k+'"'+(s.fam===k?' selected':'')+'>'+esc(KB[k].short)+'</option>'}).join('')+'</select>'
+  +'<select id="ed" aria-label="Direction"><option value="">Any direction</option><option'+(s.dir==='Inbound'?' selected':'')+'>Inbound</option><option'+(s.dir==='Outbound'?' selected':'')+'>Outbound</option><option'+(s.dir==='Mixed'?' selected':'')+'>Mixed</option></select>'
+  +'<select id="es" aria-label="Sort"><option value="id"'+(s.sort==='id'?' selected':'')+'>Sort by ID</option><option value="name"'+(s.sort==='name'?' selected':'')+'>Sort by name</option><option value="pc"'+(s.sort==='pc'?' selected':'')+'>Most partners first</option></select>'
+  +'<span class="count" id="ecnt"></span></div><div class="tw"><table><thead><tr><th>EDI ID</th><th>Name</th><th>Family</th><th>Category</th><th>Direction</th><th>Partners</th></tr></thead><tbody id="ebody"></tbody></table></div>';
+}
+function drawEdis(){
+  var s=S.edis,q=s.q.trim().toLowerCase(),rows=D.edis.filter(function(e){
+    if(s.cat&&e.cat!==s.cat)return false;if(s.fam&&e.fam!==s.fam)return false;
+    if(s.dir&&(s.dir==='Mixed'?!/^Mixed/.test(e.dir):e.dir!==s.dir))return false;
+    if(q&&(e.label+' '+e.name+' '+e.f.title).toLowerCase().indexOf(q)<0)return false;return true});
+  rows.sort(function(a,b){return s.sort==='name'?(a.name.toLowerCase()>b.name.toLowerCase()?1:-1):s.sort==='pc'?(b.partners.length-a.partners.length||num(a.id)-num(b.id)):(num(a.id)-num(b.id)||(a.id>b.id?1:-1))});
+  $('#ebody').innerHTML=rows.map(function(e){return '<tr><td>'+eid(e)+'</td><td><a href="#edi-'+e.id+'" style="color:inherit">'+esc(e.name)+'</a></td><td>'+famPill(e.fam)+'</td><td><span class="pill '+catCls(e.cat)+'">'+esc(e.cat)+'</span></td><td><span class="pill '+dirCls(e.dir)+'">'+esc(e.dir)+'</span></td><td>'+e.partners.length+'</td></tr>'}).join('')||'<tr><td colspan="6" style="color:var(--mute)">No EDI ID matches these filters.</td></tr>';
+  $('#ecnt').textContent=rows.length+' of '+D.edis.length;
+}
+
+/* ---------- shared knowledge blocks ---------- */
+function setupChain(hl){
+  var st=['EDI Partner Details','EDI Global Counter','EDI Input master','EDI Tool setup','EDI Creation','Admin Email / End Point'];
+  return '<div class="setup">'+st.map(function(x,i){return (i?'<i>→</i>':'')+'<span>'+x+'</span>'}).join('')+'</div>';
+}
+function segTable(f){
+  var edif=(f.std||'').indexOf('EDIFACT')>-1||/X12/.test(f.std||'');
+  var head=edif?['Segment','Name','Use','What it carries']:['Item','Name','Use','What it carries'];
+  var rows=f.segs.map(function(s){return '<tr class="r'+s[2]+'"><td>'+esc(s[0])+'</td><td>'+esc(s[1])+'</td><td><span class="rq '+s[2]+'" title="'+({M:'Mandatory in the standard',R:'Required by LRP or EMS rules in the manuals',C:'Conditional or optional'}[s[2]])+'">'+s[2]+'</span></td><td>'+esc(s[3])+'</td></tr>'}).join('');
+  return '<div class="bar"><span class="count"><span class="rq M">M</span> mandatory in the standard &nbsp; <span class="rq R">R</span> required by LRP/EMS rules &nbsp; <span class="rq C">C</span> optional</span><label style="margin-left:auto"><input type="checkbox" id="hideC"'+(S.hideC?' checked':'')+'> Hide optional</label></div>'
+  +'<div class="tw'+(S.hideC?' hideC':'')+'" id="segw"><table class="seg"><thead><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function realCard(r){
+  var h='<div class="card" id="s-real"><h2><span class="n">Real</span>'+esc(r.title)+'</h2><p class="lead">'+esc(r.file)+'</p><p><b>Maps to:</b> '+esc(r.maps)+'</p>';
+  h+='<div class="callout"><b>Personal data removed</b>Names, addresses and e-mails in the original file are replaced by placeholders in angle brackets.</div>';
+  if(r.lines)h+='<div class="tw"><table><thead><tr><th style="min-width:280px">Line in the file</th><th>What it means</th></tr></thead><tbody>'+r.lines.map(function(l){return '<tr><td><code style="white-space:pre-wrap;word-break:break-all">'+esc(l[0])+'</code></td><td>'+esc(l[1])+'</td></tr>'}).join('')+'</tbody></table></div>';
+  if(r.layout)h+='<h3 style="margin-top:14px">Fixed-width layout (1-based positions)</h3><div class="tw"><table><thead><tr><th>Position</th><th>Field</th><th>Example</th><th>Notes</th></tr></thead><tbody>'+r.layout.map(function(l){return '<tr><td><code>'+esc(l[0])+'</code></td><td>'+esc(l[1])+'</td><td><code>'+esc(l[2])+'</code></td><td>'+esc(l[3])+'</td></tr>'}).join('')+'</tbody></table></div>';
+  if(r.notes)h+='<h3 style="margin-top:14px">What the file tells us</h3><ul class="tick">'+r.notes.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+  return h+'</div>';
+}
+function knowledge(f,k,e){
+  var h='';
+  if(f.conf!=='high')h+='<div class="callout '+(f.conf==='low'?'bad':'')+'"><b>'+(f.conf==='low'?'The KT list gives names only for this family':'Confirm details before relying on this')+'</b>'+esc(f.confNote||'Check the partner implementation guide.')+'</div>';
+  h+='<div class="card" id="s-what"><h2><span class="n">01</span>What it is and how it is used</h2><p><b>'+esc(f.what)+'</b></p><p>'+esc(f.use)+'</p><p style="color:var(--mute)"><b>Typical flow:</b> '+esc(f.dir)+'. <b>Standard:</b> '+esc(f.std)+'.</p></div>';
+  h+='<div class="card" id="s-req"><h2><span class="n">02</span>Data the message must carry</h2><ul class="tick req">'+f.required.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  h+='<div class="card" id="s-seg"><h2><span class="n">03</span>Segments and fields</h2>'+segTable(f)
+    +(f.sample?'<h3 style="margin-top:14px">Illustrative sample <button class="btn alt" data-copy="sample" style="margin-left:8px">Copy</button></h3><pre id="smp">'+esc(f.sample)+'</pre><p class="count">'+esc(f.sample_note||'Illustrative only. Qualifiers and release depend on the partner implementation guide. The Compare tool in the LRP guide can check a real file against a working one.')+'</p>':'')+'</div>';
+  if(f.real)h+=realCard(f.real);
+  return h;
+}
+function lrpBlock(f){
+  return '<div class="card" id="s-lrp"><h2><span class="n">05</span>LRP setup and checks</h2><p>Complete and verify the master chain before testing any file:</p>'+setupChain()
+   +'<ul class="tick">'+f.lrp.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'
+   +'<p class="count">Use EDI Tracker to follow the Reference ID, EDI Event Tracking to download an errored file, and Resend only for an existing outbound file after checking duplicate risk. Never re-initiate cancelled, rejected, closed or already re-initiated requests.</p></div>'
+   +'<div class="card" id="s-err"><h2><span class="n">06</span>Common errors and fixes</h2><div class="tw"><table class="errs"><thead><tr><th>Error or symptom</th><th>Cause and fix</th></tr></thead><tbody>'+f.errs.map(function(x){return '<tr><td class="k">'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+}
+function relBlock(f,self){
+  var r=(f.rel||[]).filter(function(k){return k!==self});
+  return r.length?'<div class="card" id="s-rel"><h2><span class="n">07</span>Related message families</h2><div class="chips">'+r.map(famPill).join('')+'</div></div>':'';
+}
+var SUITE={iftmbf:['Booking request','IFTMBF'],'book-pending':['Pending ACK',''],'book-accept':['Accept',''],'book-decline':['Decline',''],iftmbc:['Booking confirmation','IFTMBC'],iftmin:['Shipping instruction','IFTMIN'],contrl:['Control ACK','CONTRL']};
+var SORDER=['iftmbf','book-pending','book-accept','book-decline','iftmbc','iftmin','contrl'];
+function suiteBlock(e,p){
+  var h='<div class="steps">'+SORDER.map(function(k){var mine=p?p.fams[k]:null;return '<div class="'+(k===e.fam?'me':'')+'"><span><a href="#family-'+k+'" style="color:inherit">'+SUITE[k][0]+'</a><small>'+(mine?mine.map(function(i){return '<a class="id" href="#edi-'+i+'">EDI'+i+'</a>'}).join(' '):'')+'</small></span></div>'}).join('')+'</div>';
+  return h;
+}
+function briefText(e,f,k){
+  var t=(e?e.label+' '+e.name+'\n':f.title+'\n')+'Family: '+f.title+'\nStandard: '+f.std+'\nFlow: '+f.dir+'\n\nWhat it is: '+f.what+'\nUse: '+f.use+'\n\nRequired data:\n'+f.required.map(function(x){return '- '+x}).join('\n')+'\n\nSegments:\n'+f.segs.map(function(s){return '- '+s[0]+' ('+s[2]+'): '+s[1]+'. '+s[3]}).join('\n');
+  if(e)t+='\n\nPartners ('+e.partners.length+'): '+e.partners.map(function(p){return p+' '+PT[p].name}).slice(0,40).join('; ');
+  return t;
+}
+function partnerTable(ids,withEdi){
+  return '<div class="tw"><table><thead><tr><th>Partner</th><th>Name</th><th>Type</th><th>Region</th>'+(withEdi?'<th>Other EDIs</th>':'')+'</tr></thead><tbody>'+ids.map(function(i){var p=PT[i];return '<tr><td>'+pid(p)+'</td><td><a href="#partner-'+p.id+'" style="color:inherit">'+esc(p.name)+'</a></td><td>'+esc(p.type)+'</td><td>'+esc(p.region)+'</td>'+(withEdi?'<td>'+(p.edis.length-1)+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>';
+}
+
+/* ---------- EDI detail ---------- */
+function vEdi(e){
+  var f=e.f,k=e.fam,sameName=NAMEGRP[e.name.toUpperCase()].filter(function(i){return i!==e.id}),single=e.partners.length===1?PT[e.partners[0]]:null;
+  var h='<div class="crumbs"><a href="#edis">EDI catalog</a> / '+e.label+'</div>'
+  +'<div class="eh"><span class="big">'+e.label+'</span><h1 style="margin:0">'+esc(e.name)+'</h1></div>'
+  +'<div class="eh"><span class="pill '+catCls(e.cat)+'">'+esc(e.cat)+'</span>'+famPill(k)+'<span class="pill '+dirCls(e.dir)+'">'+esc(e.dir)+'</span>'+confPill(f.conf)+'<span class="pill">'+e.partners.length+' partner'+(e.partners.length===1?'':'s')+'</span><span class="act"><button class="btn alt" data-copy="brief">Copy brief</button></span></div>'
+  +'<div class="jump"><button data-jump="s-what">Explanation</button><button data-jump="s-req">Required data</button><button data-jump="s-seg">Segments</button>'+(f.real?'<button data-jump="s-real">Real sample</button>':'')+'<button data-jump="s-par">Partners</button><button data-jump="s-lrp">LRP checks</button><button data-jump="s-err">Errors</button></div>';
+  if(SUITE[k]){h+='<div class="card"><h2>Where this sits in the booking and shipping instruction chain</h2><p class="lead">'+esc('Booking request, then pending ACK, then accept or decline, then booking confirmation, then shipping instruction, then control ACK.')+(single?' Boxes show the EDI IDs '+esc(single.name)+' uses for each step.':'')+'</p>'+suiteBlock(e,single)+'</div>'}
+  var spec=[];
+  if(sameName.length)spec.push('Other EDI IDs have the exact same name: '+sameName.map(function(i){return '<a class="id" href="#edi-'+i+'">EDI'+i+'</a>'}).join(' ')+'. They are separate IDs, usually one per partner or channel, so a mapping change on one does not change the others.');
+  if(e.partners.length>8)spec.push('Shared by '+e.partners.length+' partners. A change to its mapping or tool setup affects all of them, so test with one partner before releasing.');
+  var vm=e.name.match(/\(([^)]*)\)/);
+  if(vm&&!/^(V3|315|301|322|FN|OUTBOUND|INBOUND|Inbound|Outbound|OCR|CRE|ICR|IFTDGN|IFCSUM|IFTMCS|IFTMBF|SAP|MCN|OANDA|DMS|Response|309|Ocean|Booking|SI)/i.test(vm[1])&&!/\bB\b/.test(vm[1]))spec.push('The name carries a partner or channel label, “'+esc(vm[1])+'”. This is a partner-specific variant of the same message type.');
+  if(/\(FN\)/.test(e.name))spec.push('The (FN) suffix marks a second layout of the same record. The KT list does not say what FN stands for. Confirm with the depot mapping owner.');
+  if(/^(062|063)$/.test(e.id))spec.push('Written as EDI'+e.id+' with a leading zero. It is not the same as EDI'+num(e.id)+'.');
+  if(e.id==='200')spec.push('Same name as EDI197 but assigned to Penavico LYG, which already has its own IFTMBC (EDI229). Check whether this assignment is intended.');
+  if(spec.length)h+='<div class="card"><h2>About this specific ID</h2><ul class="tick">'+spec.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>';
+  h+=knowledge(f,k,e);
+  h+='<div class="card" id="s-par"><h2><span class="n">04</span>Partners using this ID ('+e.partners.length+')</h2>'+(e.partners.length>12?'<div class="bar"><input type="search" id="pf" placeholder="Filter these partners" aria-label="Filter partners"></div>':'')+'<div id="plist">'+partnerTable(e.partners,true)+'</div></div>';
+  h+=lrpBlock(f)+relBlock(f,k);
+  var sib=FMEM[k].filter(function(x){return x.id!==e.id});
+  if(sib.length)h+='<div class="card"><h2>Other EDI IDs in this family ('+sib.length+')</h2><div class="chips">'+sib.slice(0,80).map(function(x){return '<a class="id" href="#edi-'+x.id+'" title="'+esc(x.name)+'">'+x.label+'</a>'}).join('')+(sib.length>80?'<span class="count">+'+(sib.length-80)+' more in the family page</span>':'')+'</div></div>';
+  return h;
+}
+
+/* ---------- Families ---------- */
+function vFamilies(){
+  var byCat={};Object.keys(KB).forEach(function(k){(byCat[KB[k].cat]=byCat[KB[k].cat]||[]).push(k)});
+  return '<h1>Message families</h1><p class="lead">Related EDI IDs share a message type. Each family page explains the type once and lists every ID and partner that uses it.</p>'
+  +CATS.map(function(c){return '<div class="card"><h2><span class="pill '+catCls(c)+'">'+esc(c)+'</span></h2><div class="grid g2">'+byCat[c].map(function(k){var f=KB[k];return '<a class="tile" href="#family-'+k+'"><b style="font:600 15px var(--sans);letter-spacing:0">'+esc(f.title)+'</b><span>'+FMEM[k].length+' EDI ID'+(FMEM[k].length===1?'':'s')+' · '+f.pcount+' partner'+(f.pcount===1?'':'s')+'</span></a>'}).join('')+'</div></div>'}).join('');
+}
+function vFamily(k){
+  var f=KB[k],m=FMEM[k];
+  var h='<div class="crumbs"><a href="#families">Message families</a> / '+esc(f.short)+'</div><h1>'+esc(f.title)+'</h1>'
+  +'<div class="eh"><span class="pill '+catCls(f.cat)+'">'+esc(f.cat)+'</span>'+confPill(f.conf)+'<span class="pill">'+m.length+' EDI IDs</span><span class="pill">'+f.pcount+' partners</span><span class="act"><button class="btn alt" data-copy="brief">Copy brief</button></span></div>';
+  h+='<div class="card"><h2>EDI IDs in this family</h2><div class="tw"><table><thead><tr><th>EDI ID</th><th>Name</th><th>Direction</th><th>Partners</th></tr></thead><tbody>'+m.map(function(e){return '<tr><td>'+eid(e)+'</td><td><a href="#edi-'+e.id+'" style="color:inherit">'+esc(e.name)+'</a></td><td><span class="pill '+dirCls(e.dir)+'">'+esc(e.dir)+'</span></td><td>'+e.partners.length+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+  h+=knowledge(f,k,null);
+  h+='<div class="card" id="s-par"><h2><span class="n">04</span>Partners using this family ('+f.pcount+')</h2>'+(f.pcount>12?'<div class="bar"><input type="search" id="pf" placeholder="Filter these partners" aria-label="Filter partners"></div>':'')+'<div id="plist">'+partnerTable(f.pset.slice().sort(),false)+'</div></div>';
+  h+=lrpBlock(f)+relBlock(f,k);
+  return h;
+}
+
+/* ---------- Partners ---------- */
+function vPartners(){
+  var s=S.partners,types={},regs={};D.partners.forEach(function(p){types[p.type]=(types[p.type]||0)+1;regs[p.region]=(regs[p.region]||0)+1});
+  return '<h1>Partners</h1><p class="lead">Terminals, depots, agents, customs and internal systems. Type and region are inferred from the partner name and the EDI IDs it uses, so treat them as a starting point.</p>'
+  +'<div class="bar"><input type="search" id="pq" placeholder="Filter by partner ID, name or EDI ID (for example EDI295)" value="'+esc(s.q)+'" aria-label="Filter partners">'
+  +'<select id="pt" aria-label="Type"><option value="">All types</option>'+Object.keys(types).sort().map(function(t){return '<option value="'+esc(t)+'"'+(s.type===t?' selected':'')+'>'+esc(t)+' ('+types[t]+')</option>'}).join('')+'</select>'
+  +'<select id="pr" aria-label="Region"><option value="">All regions</option>'+Object.keys(regs).sort().map(function(t){return '<option value="'+esc(t)+'"'+(s.region===t?' selected':'')+'>'+esc(t)+' ('+regs[t]+')</option>'}).join('')+'</select><span class="count" id="pcnt"></span></div>'
+  +'<div class="tw"><table><thead><tr><th>Partner</th><th>Name</th><th>Type</th><th>Region</th><th>EDI IDs</th></tr></thead><tbody id="pbody"></tbody></table></div>';
+}
+function drawPartners(){
+  var s=S.partners,q=s.q.trim().toLowerCase();
+  var rows=D.partners.filter(function(p){if(s.type&&p.type!==s.type)return false;if(s.region&&p.region!==s.region)return false;
+    if(q&&(p.id+' '+p.name+' '+p.edis.map(function(i){return 'edi'+i}).join(' ')).toLowerCase().indexOf(q)<0)return false;return true});
+  $('#pbody').innerHTML=rows.map(function(p){return '<tr><td>'+pid(p)+'</td><td><a href="#partner-'+p.id+'" style="color:inherit">'+esc(p.name)+'</a></td><td>'+esc(p.type)+'</td><td>'+esc(p.region)+'</td><td><div class="chips">'+p.edis.slice(0,6).map(function(i){return '<a class="id" href="#edi-'+i+'" title="'+esc(ED[i].name)+'">EDI'+i+'</a>'}).join('')+(p.edis.length>6?'<span class="count">+'+(p.edis.length-6)+'</span>':'')+'</div></td></tr>'}).join('')||'<tr><td colspan="5" style="color:var(--mute)">No partner matches these filters.</td></tr>';
+  $('#pcnt').textContent=rows.length+' of '+D.partners.length;
+}
+function vPartner(p){
+  var twins=D.partners.filter(function(o){return o.id!==p.id&&o.edis.length>0&&o.edis.slice().sort().join()===p.edis.slice().sort().join()});
+  var dupName=D.partners.filter(function(o){return o.id!==p.id&&o.name.toUpperCase()===p.name.toUpperCase()});
+  var fams=Object.keys(p.fams);
+  var h='<div class="crumbs"><a href="#partners">Partners</a> / '+p.id+'</div><div class="eh"><span class="big">'+p.id+'</span><h1 style="margin:0">'+esc(p.name)+'</h1></div>'
+  +'<div class="eh"><span class="pill">'+esc(p.type)+'</span><span class="pill">'+esc(p.region)+'</span><span class="pill">'+p.edis.length+' EDI ID'+(p.edis.length===1?'':'s')+'</span><span class="act"><button class="btn alt" data-copy="pbrief">Copy brief</button></span></div>';
+  if(twins.length||dupName.length)h+='<div class="callout"><b>Possible duplicates</b>'+(dupName.length?'Same name as '+dupName.map(pid).join(' ')+'. ':'')+(twins.length?'Identical EDI set to '+twins.map(pid).join(' ')+'. ':'')+'Check whether these are intended separate partners or an old and a new record.</div>';
+  if(p.type==='Booking / SI partner'||SORDER.some(function(k){return p.fams[k]})){h+='<div class="card"><h2>Booking and shipping instruction chain</h2>'+suiteBlock({fam:''},p)+'</div>'}
+  h+='<div class="card"><h2>EDI IDs for this partner</h2><div class="tw"><table><thead><tr><th>EDI ID</th><th>Name</th><th>Family</th><th>Direction</th><th>Purpose</th></tr></thead><tbody>'+p.edis.map(function(i){var e=ED[i];return '<tr><td>'+eid(e)+'</td><td><a href="#edi-'+e.id+'" style="color:inherit">'+esc(e.name)+'</a></td><td>'+famPill(e.fam)+'</td><td><span class="pill '+dirCls(e.dir)+'">'+esc(e.dir)+'</span></td><td>'+esc(e.f.what)+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+  h+='<div class="card"><h2>What to check first for this partner</h2>'+fams.map(function(k){var f=KB[k];return '<h3>'+esc(f.short)+'</h3><ul class="tick">'+f.errs.slice(0,3).map(function(x){return '<li><b>'+esc(x[0])+':</b> '+esc(x[1])+'</li>'}).join('')+'</ul>'}).join('')+'</div>';
+  return h;
+}
+
+/* ---------- Matrix ---------- */
+function vMatrix(){
+  var s=S.mx,types={},regs={};D.partners.forEach(function(p){types[p.type]=1;regs[p.region]=1});
+  return '<h1>Partner matrix</h1><p class="lead">Rows are partners, columns are message families. A number is how many EDI IDs of that family the partner uses. Click a row or a column title to open it.</p>'
+  +'<div class="bar"><input type="search" id="mq" placeholder="Filter partners" value="'+esc(s.q)+'" aria-label="Filter partners">'
+  +'<select id="mt" aria-label="Type"><option value="">All types</option>'+Object.keys(types).sort().map(function(t){return '<option'+(s.type===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select>'
+  +'<select id="mr" aria-label="Region"><option value="">All regions</option>'+Object.keys(regs).sort().map(function(t){return '<option'+(s.region===t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select><span class="count" id="mcnt"></span></div><div class="mx" id="mxw"></div>';
+}
+function drawMatrix(){
+  var s=S.mx,q=s.q.trim().toLowerCase();
+  var rows=D.partners.filter(function(p){if(s.type&&p.type!==s.type)return false;if(s.region&&p.region!==s.region)return false;if(q&&(p.id+' '+p.name).toLowerCase().indexOf(q)<0)return false;return true});
+  var cols=Object.keys(KB).filter(function(k){return rows.some(function(p){return p.fams[k]})}).sort(function(a,b){return CATIDX[KB[a].cat]-CATIDX[KB[b].cat]||KB[b].pcount-KB[a].pcount});
+  var h='<table><thead><tr><th>Partner</th>'+cols.map(function(k){return '<th><a href="#family-'+k+'"><span title="'+esc(KB[k].title)+'">'+esc(KB[k].short)+'</span></a></th>'}).join('')+'</tr></thead><tbody>';
+  rows.forEach(function(p){h+='<tr><td><a href="#partner-'+p.id+'" title="'+esc(p.name)+'"><b class="id">'+p.id+'</b> '+esc(p.name)+'</a></td>'+cols.map(function(k){var a=p.fams[k];return a?'<td class="v v'+Math.min(3,a.length)+'" title="'+esc(a.map(function(i){return 'EDI'+i+' '+ED[i].name}).join('\n'))+'"><a href="#partner-'+p.id+'">'+a.length+'</a></td>':'<td></td>'}).join('')+'</tr>'});
+  $('#mxw').innerHTML=h+'</tbody></table>';$('#mcnt').textContent=rows.length+' partners × '+cols.length+' families';
+}
+
+/* ---------- Segments ---------- */
+function vSegments(){
+  var tags=Object.keys(SEGDICT).sort(),s=S.seg;
+  return '<h1>Segment dictionary</h1><p class="lead">Every segment named in the message entries, with what it carries and the families that use it. The qualifier table below lists the codes that most often decide whether a message is read correctly.</p>'
+  +'<div class="card"><h2>Qualifiers that matter</h2><div class="tw"><table><thead><tr><th>Segment</th><th>Qualifier</th><th>Meaning</th></tr></thead><tbody>'+QUAL.map(function(r){return '<tr><td class="k"><code>'+r[0]+'</code></td><td><code>'+esc(r[1])+'</code></td><td>'+esc(r[2])+'</td></tr>'}).join('')+'</tbody></table></div><p class="count">Qualifier code lists differ by directory release and partner guide. Use these as a quick reminder, not as the specification.</p></div>'
+  +'<div class="bar"><input type="search" id="sgq" placeholder="Filter segments (for example RFF, equipment, seal)" value="'+esc(s.q)+'" aria-label="Filter segments"><span class="count" id="sgc"></span></div><div class="tw"><table><thead><tr><th>Segment</th><th>Name</th><th>Used in</th></tr></thead><tbody id="sgb"></tbody></table></div>';
+}
+function drawSeg(){
+  var q=S.seg.q.trim().toLowerCase(),tags=Object.keys(SEGDICT).sort().filter(function(t){var d=SEGDICT[t];return !q||(t+' '+d.name+' '+d.fams.map(function(f){return f.what}).join(' ')).toLowerCase().indexOf(q)>-1});
+  $('#sgb').innerHTML=tags.map(function(t){var d=SEGDICT[t],seen={};return '<tr id="seg-'+t+'"><td class="k"><code>'+esc(t)+'</code></td><td>'+esc(d.name)+'</td><td><div class="chips">'+d.fams.filter(function(f){if(seen[f.k])return false;seen[f.k]=1;return true}).map(function(f){return '<a class="pill '+catCls(KB[f.k].cat)+'" style="text-decoration:none" href="#family-'+f.k+'" title="'+esc(f.what)+'">'+esc(KB[f.k].short)+' <span class="rq '+f.req+'">'+f.req+'</span></a>'}).join('')+'</div></td></tr>'}).join('')||'<tr><td colspan="3" style="color:var(--mute)">No segment matches.</td></tr>';
+  $('#sgc').textContent=tags.length+' segments';
+}
+
+/* ---------- Flow ---------- */
+var flowSel=null;
+function vFlow(){
+  return '<h1>EDI module flow</h1><p class="lead">The order in which the LRP EDI modules are set up and used, from the KT session. Solid boxes were explained in the KT. Dashed boxes were not, so their purpose is expected only. Select a module for its notes.</p><div class="fl2"><div>'
+  +FL.stages.map(function(st,i){return (i?'<div class="dn">↓</div>':'')+'<div class="stage"><h3>'+(i+1)+'. '+esc(st)+'</h3><div class="flowrow">'+FL.mods.filter(function(m){return m.stage===i}).map(function(m){return '<button type="button" class="mod'+(m.kt?'':' a')+'" data-mod="'+m.id+'">'+esc(m.name)+'</button>'}).join('')+'</div></div>'}).join('')
+  +'</div><div class="panel"><div class="card" id="fpanel"><h2>Pick a module</h2><p class="lead">Notes, inputs and next steps appear here.</p></div></div></div>'
+  +'<div class="callout info"><b>Where the message families fit</b>Setup (stages 1 to 4) is the same for every EDI ID. Stage 5 is where an inbound file is submitted or arrives. Stages 6 and 7 are where support works: Tracker, Event Tracking, EDI List and the reports.</div>';
+}
+function showMod(id){
+  var m=FL.mods.filter(function(x){return x.id===id})[0];if(!m)return;flowSel=id;
+  var inE=FL.edges.filter(function(e){return e.to===id}),outE=FL.edges.filter(function(e){return e.from===id});
+  var nm=function(i){return FL.mods.filter(function(x){return x.id===i})[0].name};
+  var ch=function(a,k){return a.length?'<p class="count" style="margin-top:10px">'+(k?'Gets input from':'Leads to')+'</p><div class="chips">'+a.map(function(e){var o=k?e.from:e.to;return '<button type="button" class="mod'+(e.kt?'':' a')+'" data-mod="'+o+'">'+esc(nm(o))+(e.kt?'':' (assumed)')+'</button>'}).join('')+'</div>':''};
+  $('#fpanel').innerHTML='<h2>'+esc(m.name)+'</h2><p><span class="pill '+(m.kt?'hi':'med')+'">'+(m.kt?'Explained in the KT':'Not explained in the KT. Expected purpose, please confirm')+'</span></p><ul class="tick">'+m.text.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>'+ch(inE,1)+ch(outE,0);
+  var rel=inE.map(function(e){return e.from}).concat(outE.map(function(e){return e.to}));
+  $$('.mod[data-mod]',$('#view')).forEach(function(b){if(b.closest('#fpanel'))return;b.classList.toggle('on',b.dataset.mod===id);b.classList.toggle('rel',rel.indexOf(b.dataset.mod)>-1)});
+}
+
+/* ---------- Checks ---------- */
+var SAMPLES=[
+ ['INTTRA IFTMIN (name ends 1455933392.txt)','<a href="#edi-101">EDI101</a> · <a href="#partner-TP003">TP003</a>','UNT 42 and UNZ correct. Container passes ISO 6346. Empty FTX+AAA lines present.'],
+ ['WESTIM_MASTER (two copies)','<a href="#family-mnr-westim">WESTIM family</a> · TP135 depots','7 records of 963 characters. Cost columns add up. The two copies are byte-identical, so a replay risks a duplicate estimate error. SEA26002523A is absent from the series.'],
+ ['100598518.TXT (COARRI 95B)','<a href="#edi-31">EDI31</a> · <a href="#partner-TP128">TP128</a>','3 messages, all UNT counts of 15 correct. Containers valid. Uses BGM 44 and DTM 203.'],
+ ['100598517.TXT (CODECO 95B)','<a href="#edi-12">EDI12</a> · <a href="#partner-TP128">TP128</a>','2 messages, UNT 14 correct. RFF+BN holds a work order number. Terminal in LOC+165 differs from the sender code.'],
+ ['phx_322_UP_..._18856.dat (X12 322)','<a href="#edi-295">EDI295</a> · <a href="#partner-TP339">TP339</a>','SE 19, GE and IEA control numbers match. Shows Q5, W2 and NA segments, added to the 322 segment list.']
+];
+function vChecks(){
+  var shared=D.edis.slice().sort(function(a,b){return b.partners.length-a.partners.length}).slice(0,12);
+  var sameName=Object.keys(NAMEGRP).filter(function(k){return NAMEGRP[k].length>1}).map(function(k){return NAMEGRP[k]}).sort(function(a,b){return b.length-a.length});
+  var pn={};D.partners.forEach(function(p){var k=p.name.toUpperCase();(pn[k]=pn[k]||[]).push(p.id)});
+  var dupP=Object.keys(pn).filter(function(k){return pn[k].length>1}).map(function(k){return pn[k]});
+  var sets={};D.partners.forEach(function(p){var k=p.edis.slice().sort().join();(sets[k]=sets[k]||[]).push(p.id)});
+  var twin=Object.keys(sets).filter(function(k){return sets[k].length>1&&k.split(',').length>=2}).map(function(k){return {ids:sets[k],n:k.split(',').length}}).sort(function(a,b){return b.n-a.n||b.ids.length-a.ids.length}).slice(0,25);
+  var low=Object.keys(KB).filter(function(k){return KB[k].conf==='low'});
+  return '<h1>Data checks</h1><p class="lead">Patterns in the catalog that deserve a second look. These are observations from the list you supplied. Some are intentional (one ID shared by many partners), others look like leftovers or typing slips.</p>'
+  
+  +'<div class="card"><h2>Sample files reviewed</h2><p class="lead">Real files supplied for reference and what was checked in each. Names and addresses are not shown.</p><div class="tw"><table><thead><tr><th>File</th><th>Maps to</th><th>Result</th></tr></thead><tbody>'+SAMPLES.map(function(x){return '<tr><td><code>'+esc(x[0])+'</code></td><td>'+x[1]+'</td><td>'+esc(x[2])+'</td></tr>'}).join('')+'</tbody></table></div></div>'
+  +'<div class="card"><h2>Most shared EDI IDs</h2><p class="lead">A mapping change on these affects many partners at once.</p><div class="tw"><table><thead><tr><th>EDI ID</th><th>Name</th><th>Partners</th></tr></thead><tbody>'+shared.map(function(e){return '<tr><td>'+eid(e)+'</td><td>'+esc(e.name)+'</td><td>'+e.partners.length+'</td></tr>'}).join('')+'</tbody></table></div></div>'
+  +'<div class="card"><h2>Different IDs with the same name</h2><p class="lead">Expected for per-partner booking suites. Worth checking when the IDs belong to unrelated partners.</p><div class="tw"><table><thead><tr><th>Name</th><th>EDI IDs</th></tr></thead><tbody>'+sameName.slice(0,30).map(function(g){return '<tr><td>'+esc(ED[g[0]].name)+'</td><td><div class="chips">'+g.map(function(i){return eid(ED[i])}).join('')+'</div></td></tr>'}).join('')+'</tbody></table></div></div>'
+  +'<div class="card"><h2>Partners with the same name</h2><div class="tw"><table><thead><tr><th>Name</th><th>Partner IDs</th></tr></thead><tbody>'+dupP.map(function(g){return '<tr><td>'+esc(PT[g[0]].name)+'</td><td><div class="chips">'+g.map(function(i){return pid(PT[i])}).join('')+'</div></td></tr>'}).join('')+'</tbody></table></div></div>'
+  +'<div class="card"><h2>Partners with an identical EDI set</h2><p class="lead">Often legitimate (one customer with two channels). Sometimes a copy that was never retired.</p><div class="tw"><table><thead><tr><th>EDI IDs in the set</th><th>Partners</th></tr></thead><tbody>'+twin.map(function(t){return '<tr><td>'+t.n+'</td><td><div class="chips">'+t.ids.map(function(i){return '<a class="id" href="#partner-'+i+'" title="'+esc(PT[i].name)+'">'+i+'</a>'}).join('')+'</div></td></tr>'}).join('')+'</tbody></table></div></div>'
+  +'<div class="card"><h2>Name slips to correct</h2><ul class="tick"><li><b>EDI225</b> and <b>EDI233</b> start with FTMBF. They look like IFTMBF with the first letter missing.</li><li><b>EDI256</b> is missing its closing bracket: Indonesia Benline(IFCSUM.</li><li><b>EDI287</b> reads Accural. Likely Accrual.</li><li><b>TP134, TP137</b> read Deports. Likely Depots.</li><li><b>TP109</b> reads Intergrated. <b>TP355</b> reads Seatle.</li><li><b>EDI97</b> says 99 where its siblings say 99B.</li><li><b>EDI062 and EDI063</b> use a leading zero and are API integrations. <b>EDI62 and EDI63</b> are status messages. Do not mix them up in searches.</li></ul></div>'
+  +'<div class="card"><h2>Assignments to confirm</h2><ul class="tick"><li><b>EDI200</b> carries the Smart Tianjin IFTMBC name but is assigned to Penavico LYG, which has its own IFTMBC (EDI229).</li><li><b>TP149 MNR Port and Depot Mapping</b> uses EDI78 (repair confirmation). It looks like a mapping record rather than a trading partner.</li><li><b>TP229, TP230, TP231, TP232</b> use only VERMAS (EDI148 and EDI149) and look like alternative names for the Sinotrans, Yongtong and Southeast groups.</li><li><b>TP112 and TP113</b> are both named Tideworks Technology, with different EDI sets.</li><li><b>TP063 and TP079</b> are both named Lyttelton Port Company. <b>TP066 and TP078</b> share the code C3AKL. Northport appears three times, as TP060, TP080 and TP150, under different codes.</li><li><b>EDI150 to EDI156</b> (CVP CTL, PTC, MSC, ACR, HCN, FDR, STC) are not explained in the KT list.</li></ul></div>'
+  +'<div class="card"><h2>Families where the KT list gives names only</h2><p class="lead">Segment or field detail here is expected content, not a copy of the client mapping. Get a working sample file or the interface specification before relying on it.</p><div class="chips">'+low.map(famPill).join('')+'</div></div>';
+}
+
+/* ---------- bindings ---------- */
+function bind(h){
+  var v=$('#view'),m;
+  if(h==='edis'){
+    $$('[data-cat]',v);drawEdis();
+    var map={eq:['q','input'],ec:['cat','change'],ef:['fam','change'],ed:['dir','change'],es:['sort','change']};
+    Object.keys(map).forEach(function(id){var el=$('#'+id);el.addEventListener(map[id][1],function(){S.edis[map[id][0]]=el.value;drawEdis()})});
+  }
+  if(h==='home'){$$('[data-cat]',v).forEach(function(a){a.addEventListener('click',function(){S.edis.cat=a.dataset.cat;S.edis.fam='';S.edis.q='';S.edis.dir=''})})}
+  if(h==='partners'){drawPartners();[['pq','q','input'],['pt','type','change'],['pr','region','change']].forEach(function(x){var el=$('#'+x[0]);el.addEventListener(x[2],function(){S.partners[x[1]]=el.value;drawPartners()})})}
+  if(h==='matrix'){drawMatrix();[['mq','q','input'],['mt','type','change'],['mr','region','change']].forEach(function(x){var el=$('#'+x[0]);el.addEventListener(x[2],function(){S.mx[x[1]]=el.value;drawMatrix()})})}
+  if(h.indexOf('segments')===0){drawSeg();$('#sgq').addEventListener('input',function(){S.seg.q=this.value;drawSeg()})}
+  if(h==='flow'){}
+  var ent=(m=h.match(/^edi-(.+)$/))?ED[m[1]]:null,fk=(m=h.match(/^family-(.+)$/))?m[1]:null,pt=(m=h.match(/^partner-(.+)$/))?PT[m[1]]:null;
+  var hc=$('#hideC');if(hc)hc.addEventListener('change',function(){S.hideC=hc.checked;$('#segw').classList.toggle('hideC',hc.checked)});
+  var pf=$('#pf');if(pf){var ids=ent?ent.partners:KB[fk].pset.slice().sort();pf.addEventListener('input',function(){var q=pf.value.trim().toLowerCase();$('#plist').innerHTML=partnerTable(ids.filter(function(i){return !q||(i+' '+PT[i].name+' '+PT[i].type+' '+PT[i].region).toLowerCase().indexOf(q)>-1}),!!ent)})}
+  v.onclick=function(ev){
+    var b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.jump){var el=document.getElementById(b.dataset.jump);if(el)el.scrollIntoView({block:'start'})}
+    else if(b.dataset.copy==='sample'){copy($('#smp').textContent)}
+    else if(b.dataset.copy==='brief'){copy(ent?briefText(ent,ent.f):briefText(null,KB[fk]))}
+    else if(b.dataset.copy==='pbrief'&&pt){copy(pt.id+' '+pt.name+'\nType: '+pt.type+'\nRegion: '+pt.region+'\n\nEDI IDs:\n'+pt.edis.map(function(i){return '- EDI'+i+' '+ED[i].name+' ('+ED[i].f.short+', '+ED[i].dir+')'}).join('\n'))}
+    else if(b.dataset.mod){showMod(b.dataset.mod)}
+  };
+}
+})();
+</script>
+</body>
+</html>
